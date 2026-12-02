@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Bell, BookOpen, Users as UsersIcon, BarChart3,
-  ChevronDown, ChevronRight, ArrowRight, Shield, X
+  ChevronDown, ChevronRight, ArrowRight, Shield, X, Activity
 } from "lucide-react";
 import { CLAIM_ITEMS, ASSET_ITEMS, MENU_ACCESS, VIEW_TO_PATH } from "../../constants/menu";
 import { T } from "../../constants/theme";
@@ -92,7 +92,7 @@ export default function Sidebar({ role, mobileOpen, setMobileOpen, claims = [], 
   const [assetOpen, setAssetOpen] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
-  const { openClaimSheet, openAddAsset, currentUser, claimStats, deletedClaims } = useApp();
+  const { openClaimSheet, openAddAsset, currentUser, claimStats, deletedClaims, isGhost } = useApp();
 
   const handleItemClick = (key) => {
     navigate(VIEW_TO_PATH[key] || "/dashboard");
@@ -346,6 +346,32 @@ export default function Sidebar({ role, mobileOpen, setMobileOpen, claims = [], 
               >
                 <BarChart3 size={collapsed ? 18 : 16} />
                 {!collapsed && "Reports & Analytics"}
+              </button>
+            )}
+
+            {isGhost && (
+              <button
+                onClick={() => { navigate("/live-monitoring"); setMobileOpen(false); }}
+                title={collapsed ? "Live Monitoring" : undefined}
+                className={`w-full flex items-center gap-3 rounded-xl text-xs font-semibold transition-all cursor-pointer
+                  ${collapsed ? "justify-center p-3 relative" : "px-4 py-2.5 justify-between"}
+                  ${currentViewKey === "live-monitoring"
+                    ? "bg-[#14B8A6]/90 text-white shadow-sm"
+                    : "text-teal-50/85 hover:bg-white/10 hover:text-white"
+                  }`}
+              >
+                <span className="flex items-center gap-3">
+                  <Activity size={collapsed ? 18 : 16} className={currentViewKey === "live-monitoring" ? "text-white" : "text-emerald-300"} />
+                  {!collapsed && "Live Monitoring"}
+                </span>
+                {collapsed ? (
+                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    Live
+                  </span>
+                )}
               </button>
             )}
           </nav>

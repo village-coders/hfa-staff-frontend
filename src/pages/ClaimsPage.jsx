@@ -404,8 +404,8 @@ export default function ClaimsPage() {
                               Paid: {paidDate}
                             </span>
                           ) : (
-                            <span className="text-[11px] font-medium bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200 text-slate-500">
-                              Paid: {isPaidView ? "N/A" : "—"}
+                            <span className="text-[11px] font-semibold bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 text-amber-800">
+                              Paid: {isPaidView ? "N/A" : "Pending"}
                             </span>
                           );
                         })()
@@ -542,8 +542,8 @@ export default function ClaimsPage() {
                                   {paidDate}
                                 </span>
                               ) : (
-                                <span className="text-slate-400 font-medium text-[11px]">
-                                  {isPaidView ? "N/A" : "—"}
+                                <span className="font-semibold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-200 inline-block text-[11px]">
+                                  {isPaidView ? "N/A" : "Pending"}
                                 </span>
                               );
                             })()

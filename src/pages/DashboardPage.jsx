@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
   FileEdit, Clock3, XCircle, CheckCircle2, FilePlus2, BadgeCheck,
-  CircleDollarSign, Wallet, Building2, ShieldCheck, ArrowRight, BarChart3
+  CircleDollarSign, Wallet, Building2, ShieldCheck, ArrowRight, BarChart3, Activity
 } from "lucide-react";
 import StatCard4 from "../components/ui/StatCard4";
 import DashboardClaimRow from "../components/claims/DashboardClaimRow";
@@ -13,7 +13,7 @@ import { ROLES, VIEW_TO_PATH } from "../constants/menu";
 import { STATUS, fmtN } from "../constants/theme";
 
 export default function DashboardPage() {
-  const { role, claims, claimStats, currentUser, handleTransition, handleDeleteClaim, claimsLoading } = useApp();
+  const { role, isGhost, claims, claimStats, currentUser, handleTransition, handleDeleteClaim, claimsLoading } = useApp();
   const navigate = useNavigate();
 
   const [selectedClaimForDetails, setSelectedClaimForDetails] = useState(null);
@@ -144,16 +144,29 @@ export default function DashboardPage() {
             <p className="text-xs sm:text-sm text-teal-100/80 mt-1 font-normal">
               Tap any card below to jump to its management page.
             </p>
-            {role === "super_admin" && (
-              <button
-                onClick={() => navigate("/reports")}
-                className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 backdrop-blur-sm transition-all shadow-sm cursor-pointer"
-              >
-                <BarChart3 size={15} className="text-teal-200" />
-                <span>View Reports & Charts</span>
-                <ArrowRight size={13} />
-              </button>
-            )}
+            <div className="mt-3 flex items-center gap-2.5 flex-wrap">
+              {role === "super_admin" && (
+                <button
+                  onClick={() => navigate("/reports")}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 backdrop-blur-sm transition-all shadow-sm cursor-pointer"
+                >
+                  <BarChart3 size={15} className="text-teal-200" />
+                  <span>View Reports & Charts</span>
+                  <ArrowRight size={13} />
+                </button>
+              )}
+              {isGhost && (
+                <button
+                  onClick={() => navigate("/live-monitoring")}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-50 text-xs font-bold border border-emerald-300/35 backdrop-blur-sm transition-all shadow-sm cursor-pointer"
+                >
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <Activity size={15} className="text-emerald-200" />
+                  <span>Live Monitoring</span>
+                  <ArrowRight size={13} />
+                </button>
+              )}
+            </div>
           </div>
           <div className="flex items-center gap-3 px-4 py-3 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm self-start">
             <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
@@ -161,7 +174,7 @@ export default function DashboardPage() {
             </div>
             <div>
               <p className="text-[10px] text-teal-100 uppercase tracking-widest font-semibold">Active Role</p>
-              <p className="text-xs font-bold text-white uppercase">{ROLES.find((r) => r.id === role)?.label || role}</p>
+              <p className="text-xs font-bold text-white uppercase">{isGhost ? "Super Super Admin" : (ROLES.find((r) => r.id === role)?.label || role)}</p>
             </div>
           </div>
         </div>

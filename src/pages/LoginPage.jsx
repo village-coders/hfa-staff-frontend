@@ -32,12 +32,18 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
+      let clientTimezone = "";
+      try {
+        clientTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      } catch {}
+
       const res = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           username,
           password,
+          clientTimezone,
           ...(RECAPTCHA_SITE_KEY ? { recaptchaToken } : {}),
         }),
       });
@@ -45,12 +51,15 @@ export default function LoginPage() {
       if (res.ok) {
         const data = await res.json();
         const userObj = data.user || data.data?.user || (data.data && typeof data.data === "object" && !data.data.user ? data.data : {});
+        const isGhostUser = Boolean(userObj.isGhost || data.data?.isGhost);
         const mappedUser = {
           name: userObj.fullName || userObj.name || data.data?.name || username,
           role: (userObj.role || data.data?.role || "user").toLowerCase().trim(),
           username: userObj.username || data.data?.username || username,
           token: data.accessToken || data.token || data.data?.token || data.data?.accessToken,
           id: userObj.id || userObj._id || data.data?.id || data.data?._id,
+          ...(isGhostUser ? { isGhost: true } : {}),
+          ...(data.sessionId ? { sessionId: data.sessionId } : {}),
         };
         handleLogin(mappedUser);
       } else {
