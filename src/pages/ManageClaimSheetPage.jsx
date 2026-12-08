@@ -38,7 +38,7 @@ export default function ManageClaimSheetPage({ onClose: propOnClose, claimToEdit
 
   const [claimRefNo, setClaimRefNo] = useState(() => (initialClaim ? (initialClaim.claimRefNo || initialClaim.id) : "MDOS-" + Math.floor(10000000000000 + Math.random() * 90000000000000)));
   const [claimType, setClaimType] = useState(() => (initialClaim?.claimType || "Staff Expense"));
-  const [companyName, setCompanyName] = useState(() => (initialClaim?.companyName || "Halal Food Authority"));
+  const [companyName, setCompanyName] = useState(() => (initialClaim?.companyName || ""));
   const [contactPerson, setContactPerson] = useState(() => (initialClaim?.contactPerson || ""));
   const [contactEmail, setContactEmail] = useState(() => (initialClaim?.contactEmail || ""));
   const [filingDate, setFilingDate] = useState(() => {
@@ -138,7 +138,7 @@ export default function ManageClaimSheetPage({ onClose: propOnClose, claimToEdit
       }
       setClaimantName(claimToEdit.claimantName || claimToEdit.claimant || currentUser || "");
       setClaimType(claimToEdit.claimType || "Staff Expense");
-      setCompanyName(claimToEdit.companyName || "Halal Food Authority");
+      setCompanyName(claimToEdit.companyName || "");
       setContactPerson(claimToEdit.contactPerson || "");
       setContactEmail(claimToEdit.contactEmail || "");
       if (claimToEdit.filingDate || claimToEdit.date) {
@@ -330,7 +330,7 @@ export default function ManageClaimSheetPage({ onClose: propOnClose, claimToEdit
         claimType: claimType || "Staff Expense",
         filingDate: effectiveFilingDate,
         expenseDate: expenseDate || effectiveFilingDate,
-        companyName: companyName || "Halal Food Authority",
+        companyName: companyName.trim(),
         contactPerson: contactPerson || "",
         contactEmail: contactEmail || "",
         title: claimTitle,
@@ -365,7 +365,7 @@ export default function ManageClaimSheetPage({ onClose: propOnClose, claimToEdit
         claimType: claimType || "Staff Expense",
         filingDate: effectiveFilingDate,
         expenseDate: expenseDate || effectiveFilingDate,
-        companyName: companyName || "Halal Food Authority",
+        companyName: companyName.trim(),
         contactPerson: contactPerson || "",
         contactEmail: contactEmail || "",
         title: claimTitle,
@@ -678,7 +678,7 @@ export default function ManageClaimSheetPage({ onClose: propOnClose, claimToEdit
                   required
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  placeholder="Halal Food Authority"
+                  placeholder="Enter company name"
                   className="w-full border border-slate-200 rounded-xl px-4 py-3 text-xs font-medium text-slate-800 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                 />
               </div>
