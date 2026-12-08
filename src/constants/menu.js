@@ -63,6 +63,7 @@ export const VIEW_TITLES = {
   "add-new-asset": "Add New Asset",
   users: "User Management",
   reports: "Reports & Analytics",
+  "live-monitoring": "Live Monitoring",
   "track-claim": "Claim Processing Tracker",
 };
 
@@ -87,6 +88,7 @@ export const PATH_TO_VIEW = {
   "/assets/add": "add-new-asset",
   "/users": "users",
   "/reports": "reports",
+  "/live-monitoring": "live-monitoring",
 };
 
 // Map view keys -> URL paths (for navigation)
@@ -108,6 +110,7 @@ export const VIEW_TO_PATH = {
   "add-new-asset": "/assets/add",
   users: "/users",
   reports: "/reports",
+  "live-monitoring": "/live-monitoring",
 };
 
 export const NOTIF_COLORS = {

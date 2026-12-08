@@ -98,7 +98,8 @@ export default function Topbar({ role, setMobileOpen, notifications, onMarkAllRe
   const profileRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const { handleNotificationClick } = useApp();
+  const { handleNotificationClick, isGhost } = useApp();
+  const displayRoleLabel = isGhost ? "Super Super Admin" : (ROLES.find((r) => r.id === role)?.label || role);
   const unread = notifications.filter((n) => !n.read).length;
 
   const [globalSearch, setGlobalSearch] = useState(() => {
@@ -255,7 +256,7 @@ export default function Topbar({ role, setMobileOpen, notifications, onMarkAllRe
             <div className="hidden sm:block text-left">
               <p className="text-xs font-semibold text-slate-900 leading-none">{currentUser}</p>
               <p className="text-[10px] text-slate-500 font-medium leading-none mt-1 uppercase">
-                {ROLES.find((r) => r.id === role)?.label || role}
+                {displayRoleLabel}
               </p>
             </div>
             <ChevronDown size={14} className="text-slate-400" />
@@ -271,7 +272,7 @@ export default function Topbar({ role, setMobileOpen, notifications, onMarkAllRe
                   <div>
                     <p className="text-xs font-bold text-slate-900">{currentUser}</p>
                     <p className="text-[10px] text-teal-700 font-semibold uppercase tracking-wide">
-                      {ROLES.find((r) => r.id === role)?.label || role}
+                      {displayRoleLabel}
                     </p>
                   </div>
                 </div>

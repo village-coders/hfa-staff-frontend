@@ -13,6 +13,7 @@ import AddNewAssetPage from "./pages/AddNewAssetPage";
 import UsersPage from "./pages/UsersPage";
 import ReportsPage from "./pages/ReportsPage";
 import DeletedClaimsPage from "./pages/DeletedClaimsPage";
+import LiveMonitoringPage from "./pages/LiveMonitoringPage";
 
 export default function App() {
   return (
@@ -51,6 +52,7 @@ export default function App() {
             {/* Users & Reports Routes */}
             <Route path="/users" element={<UsersPage />} />
             <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/live-monitoring" element={<LiveMonitoringPage />} />
           </Route>
 
           {/* Catch-all redirect */}

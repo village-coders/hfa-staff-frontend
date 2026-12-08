@@ -21,6 +21,7 @@ export function AppProvider({ children }) {
 
   const role = loggedInUser?.role || "user";
   const currentUser = loggedInUser?.name || loggedInUser?.username || "";
+  const isGhost = Boolean(loggedInUser?.isGhost);
 
   const [claims, setClaims] = useState(() => {
     try {
@@ -337,7 +338,90 @@ export function AppProvider({ children }) {
     }
 
     fetchAll();
-  }, [loggedInUser]);
+  }, [loggedInUser?.token]);
+
+  // Verify user profile against server truth and maintain active session heartbeat for non-ghost users
+  useEffect(() => {
+    const token = loggedInUser?.token;
+    if (!token) return;
+
+    const headers = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+
+    let cancelled = false;
+
+    // Sync profile truth (e.g. role / ghost status) with server
+    fetch(`${API_BASE_URL}/auth/me`, { headers })
+      .then(async (res) => {
+        if (cancelled) return;
+        if (!checkAuth(res)) return;
+        const json = await res.json().catch(() => null);
+        const me = json?.data;
+        if (!me) return;
+        const serverGhost = Boolean(me.isGhost);
+        const serverRole = (me.role || "user").toLowerCase().trim();
+        setLoggedInUser((prev) => {
+          if (!prev) return prev;
+          const prevGhost = Boolean(prev.isGhost);
+          if (prevGhost === serverGhost && prev.role === serverRole) return prev;
+          const next = { ...prev, role: serverRole };
+          if (serverGhost) next.isGhost = true;
+          else delete next.isGhost;
+          return next;
+        });
+      })
+      .catch(() => {});
+
+    if (loggedInUser?.isGhost) return () => { cancelled = true; };
+
+    let clientTimezone = "";
+    try {
+      clientTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch {}
+
+    const sendHeartbeat = () => {
+      if (cancelled) return;
+      fetch(`${API_BASE_URL}/auth/heartbeat`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          sessionId: loggedInUser?.sessionId || null,
+          clientTimezone,
+        }),
+      })
+        .then(async (r) => {
+          if (!r.ok || cancelled) return;
+          const d = await r.json().catch(() => null);
+          if (d?.sessionId && d.sessionId !== loggedInUser?.sessionId) {
+            setLoggedInUser((prev) => (prev ? { ...prev, sessionId: d.sessionId } : prev));
+          }
+        })
+        .catch(() => {});
+    };
+
+    sendHeartbeat();
+
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        sendHeartbeat();
+      }
+    }, 45000);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        sendHeartbeat();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [loggedInUser?.token, loggedInUser?.isGhost]);
 
   /* ---- Action Handlers ---- */
 
@@ -357,6 +441,7 @@ export function AppProvider({ children }) {
       await fetch(`${API_BASE_URL}/auth/logout`, {
         method: "POST",
         headers: apiHeaders(),
+        body: JSON.stringify({ sessionId: loggedInUser?.sessionId || null }),
       }).catch(() => {});
     } catch {}
     localStorage.removeItem("ifrs_user");
@@ -483,6 +568,13 @@ export function AppProvider({ children }) {
         const json = await res.json().catch(() => null);
         if (json?.data) {
           const updated = json.data;
+          const serverPaidDate = safeFormatDate(
+            updated.paidDate ||
+              (Array.isArray(updated.history) &&
+                [...updated.history]
+                  .reverse()
+                  .find((h) => (h.toStatus || h.status || "").toLowerCase() === "paid")?.timestamp)
+          );
           setClaims((prev) =>
             prev.map((c) => {
               if (c.id === id || c._id === id || c.id === updated.claimRefNo || c._id === updated._id) {
@@ -490,6 +582,7 @@ export function AppProvider({ children }) {
                   ...c,
                   status: (updated.status || newStatus).toLowerCase() === "new" ? "submitted" : (updated.status || newStatus).toLowerCase(),
                   note: updated.officerNote || note || c.note,
+                  paidDate: serverPaidDate || c.paidDate,
                   history: Array.isArray(updated.history) ? updated.history : c.history,
                 };
               }
@@ -503,6 +596,7 @@ export function AppProvider({ children }) {
                 ...prev,
                 status: (updated.status || newStatus).toLowerCase() === "new" ? "submitted" : (updated.status || newStatus).toLowerCase(),
                 note: updated.officerNote || note || prev.note,
+                paidDate: serverPaidDate || prev.paidDate,
                 history: Array.isArray(updated.history) ? updated.history : prev.history,
               };
             }
@@ -1022,6 +1116,7 @@ export function AppProvider({ children }) {
   const value = {
     loggedInUser,
     role,
+    isGhost,
     currentUser,
     claims,
     claimStats,
